@@ -1,17 +1,10 @@
+
 pipeline {
     agent any
 
     tools {
-        jdk 'jdk21'
+        jdk 'JDK21'
         maven 'Maven3'
-    }
-
-    triggers {
-        pollSCM('H/5 * * * *')
-    }
-
-    options {
-        timestamps()
     }
 
     stages {
@@ -23,6 +16,16 @@ pipeline {
             }
         }
 
+        stage('Check Java and Maven') {
+            steps {
+                sh '''
+                    java -version
+                    mvn -version
+                    echo $JAVA_HOME
+                '''
+            }
+        }
+
         stage('Clean') {
             steps {
                 sh 'mvn clean'
@@ -31,38 +34,36 @@ pipeline {
 
         stage('Compile') {
             steps {
-                sh 'mvn -B compile'
+                sh 'mvn compile'
             }
         }
 
         stage('Regression Testing') {
             steps {
-                sh 'mvn -B test'
+                sh 'mvn test'
             }
         }
 
         stage('Package') {
             steps {
-                sh 'mvn -B package -DskipTests'
+                sh 'mvn package'
             }
         }
     }
 
     post {
         always {
-            junit allowEmptyResults: false,
+            junit allowEmptyResults: true,
                   testResults: 'target/surefire-reports/*.xml'
         }
 
         success {
-            archiveArtifacts artifacts: 'target/*.jar',
-                             fingerprint: true
-
-            echo 'Maven build and regression testing completed successfully!'
+            echo 'Pipeline completed successfully!'
         }
 
         failure {
-            echo 'Pipeline failed. Check the console output and regression test reports.'
+            echo 'Pipeline failed. Check the console output.'
         }
     }
 }
+

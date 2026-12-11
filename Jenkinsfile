@@ -31,6 +31,23 @@ pipeline {
                 sh 'mvn clean'
             }
         }
+        stage('Check Java Version') {
+    steps {
+        sh '''
+            echo "Java Version:"
+            java -version
+
+            echo "Java Compiler:"
+            javac -version
+
+            echo "Maven Java Version:"
+            mvn -version
+
+            echo "JAVA_HOME:"
+            echo $JAVA_HOME
+        '''
+    }
+}
 
         stage('Compile') {
             steps {
